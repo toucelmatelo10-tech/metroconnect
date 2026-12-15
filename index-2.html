@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MetroConnect</title>
+<meta name="claude:search" content="Prototipo web y app de MetroConnect, un proyecto de emprendimiento para reducir los cortes de internet durante los trayectos en metro. Incluye un móvil interactivo para planificar el viaje con la cobertura por tramo y operador, una cola de mensajes que se envían al recuperar señal, avisos y planes de precio, además de una encuesta de validación. Diseño de landing page de startup con móvil simulado en verde azulado y amarillo.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1115);--soft:light-dark(#f1f6f5,#151b20);--ink:light-dark(#14181f,#eef3f2);--mute:light-dark(#5b6470,#9aa6ad);--line:light-dark(#dfe6e5,#263038);--teal:#0b9e94;--teal2:light-dark(#087d75,#46c9bd);--sun:#ffd166;--bad:#ef5b4c;--card:light-dark(#fff,#141a1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Poppins,Inter,sans-serif;line-height:1.08;margin:0 0 .4em;letter-spacing:-.01em}
+h2{font-size:clamp(28px,4vw,42px)}p{margin:0 0 1em}a{color:var(--teal2)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,select,input{font:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none}
+.btn.alt{background:transparent;color:inherit;border:2px solid currentColor}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--teal) 100%,transparent);color:#fff}
+nav .wrap{display:flex;align-items:center;gap:20px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font:700 21px Poppins,sans-serif;color:#fff;text-decoration:none}
+.brand b{color:var(--sun)}
+nav ul{display:flex;gap:20px;list-style:none;margin:0 0 0 auto;padding:0}
+nav ul a{color:#fff;text-decoration:none;font-weight:500}
+@media(max-width:760px){nav ul{display:none}}
+.hero{background:var(--teal);color:#fff;padding:40px 0 64px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:40px;align-items:center}
+.hero h1{font-size:clamp(36px,5.4vw,60px);font-weight:800}
+.hero h1 span{color:var(--sun)}
+.hero p.lead{font-size:19px;max-width:520px;opacity:.95}
+.hero .btn{background:#fff;color:#0b4f4a}.hero .btn.alt{background:transparent;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.chips span{background:rgba(255,255,255,.14);padding:6px 14px;border-radius:999px;font-size:14px}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+/* phone */
+.phone{justify-self:center;width:min(100%,370px);background:#0e1216;border-radius:44px;padding:12px;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.screen{background:#f6f8f8;color:#14181f;border-radius:34px;overflow:hidden;height:680px;display:flex;flex-direction:column;position:relative;color-scheme:light}
+.sbar{display:flex;justify-content:space-between;align-items:center;padding:12px 22px 6px;font:600 13px Inter}
+.sig{display:flex;gap:2px;align-items:flex-end;height:12px}.sig i{width:4px;background:#14181f;border-radius:1px}.sig i.off{background:#c9d0d2}
+.ahead{padding:6px 18px 10px;display:flex;align-items:center;gap:10px}
+.ahead h3{font-size:19px;margin:0}
+.view{flex:1;overflow:auto;padding:0 16px 16px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #e2e7e8;background:#fff}
+.tabs button{border:0;background:none;min-height:58px;font:600 12px Inter;color:#78838a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.tabs button[aria-selected=true]{color:var(--teal)}
+.tabs svg{width:22px;height:22px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.f label{font:600 11px Inter;color:#5b6470;display:block}
+.f select{width:100%;min-height:42px;border:1px solid #d6dddf;border-radius:12px;background:#fff;color:#14181f;padding:0 8px;font-size:16px}
+.f .full{grid-column:1/-1}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 12px}
+.cmp div{background:#fff;border-radius:16px;padding:10px 12px;border:1px solid #e2e7e8}
+.cmp div.mc{background:#0b9e94;color:#fff;border:0}
+.cmp b{display:block;font:800 26px Poppins;line-height:1.1}
+.cmp small{font-size:11.5px;display:block;opacity:.85}
+.rt{list-style:none;margin:0;padding:0}
+.rt li{display:grid;grid-template-columns:14px minmax(0,1fr) 44px;gap:8px;align-items:center;padding:5px 0;font-size:13px}
+.rt .dot{width:12px;height:12px;border-radius:50%;border:3px solid var(--lc,#0b9e94);background:#fff}
+.rt li.here .dot{background:var(--lc,#0b9e94);box-shadow:0 0 0 4px rgba(11,158,148,.25)}
+.rt .bar{height:6px;border-radius:3px;background:#e4e9ea;margin-top:3px;overflow:hidden}
+.rt .bar i{display:block;height:100%}
+.rt .pct{font:600 12px Inter;text-align:right;color:#5b6470}
+.go{width:100%;min-height:48px;border-radius:14px;border:0;background:#14181f;color:#fff;font-weight:600;margin:10px 0 6px}
+.go.run{position:sticky;bottom:0;z-index:2}
+.note{font-size:11px;color:#78838a;margin:6px 0 0}
+.toast{position:absolute;left:12px;right:12px;top:46px;opacity:0;visibility:hidden;background:#14181f;color:#fff;border-radius:16px;padding:10px 14px;font-size:13px;transform:translateY(-30px);transition:transform .35s,opacity .35s,visibility .35s;z-index:5;display:flex;gap:10px;align-items:center}
+.toast.on{transform:none;opacity:1;visibility:visible}.toast i{width:10px;height:10px;border-radius:50%;flex:none}
+.msg{display:flex;flex-direction:column;gap:8px;padding-top:4px}
+.bub{align-self:flex-end;max-width:82%;background:#0b9e94;color:#fff;padding:8px 12px;border-radius:16px 16px 4px 16px;font-size:14px}
+.bub.q{background:#fff;color:#14181f;border:1px dashed #e0a800}
+.bub small{display:block;font-size:10.5px;opacity:.8;text-align:right}
+.comp{display:flex;gap:8px;padding:10px 0 0}
+.comp input{flex:1;min-height:44px;border-radius:22px;border:1px solid #d6dddf;padding:0 14px;font-size:16px;background:#fff;color:#14181f}
+.comp button{width:44px;height:44px;border-radius:50%;border:0;background:#0b9e94;color:#fff;font-weight:700}
+.tog{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;border:1px solid #e2e7e8;border-radius:16px;padding:12px 14px;margin-bottom:8px;font-size:14px}
+.tog small{display:block;color:#5b6470;font-size:12px}
+.sw{appearance:none;width:46px;height:28px;border-radius:14px;background:#c9d0d2;position:relative;flex:none;margin:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
+.sw:checked{background:#0b9e94}.sw:checked::after{left:21px}
+.prem{background:#14181f;color:#fff;border-radius:18px;padding:14px;margin-top:12px}
+.prem b{font:700 22px Poppins;color:var(--sun)}
+</style>
+<nav><div class="wrap">
+<a class="brand" href="#inicio"><svg width="34" height="34" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#fff" fill-opacity=".16"/><path d="M116 390V150L256 318 396 150V390" fill="none" stroke="#fff" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/><path d="M210 223.6A105 105 0 0 1 302 223.6M203.9 166.7A160 160 0 0 1 308.1 166.7" fill="none" stroke="#FFD166" stroke-width="22" stroke-linecap="round"/><circle cx="256" cy="318" r="30" fill="#FFD166" stroke="#fff" stroke-width="10"/></svg><span>Metro<b>Connect</b></span></a>
+<ul><li><a href="#como">Cómo funciona</a></li><li><a href="#planes">Planes</a></li><li><a href="#bordo">A bordo</a></li><li><a href="#opina">Tu opinión</a></li></ul>
+</div></nav>
+
+<header class="hero" id="inicio"><div class="wrap">
+<div>
+<h1>Que el túnel no <span>corte</span> tu trayecto</h1>
+<p class="lead">MetroConnect te enseña dónde hay cobertura en cada tramo, guarda tus mensajes cuando se va la señal y los envía en cuanto vuelve. Aprovecha el viaje para estudiar, trabajar o simplemente hablar.</p>
+<a class="btn" href="#app-demo" id="tryBtn">Probar el prototipo</a> <a class="btn alt" href="#opina">Danos tu opinión</a>
+<div class="chips"><span>Mapa de cobertura por tramo</span><span>Mensajes que no se pierden</span><span>Avisos antes del túnel</span></div>
+</div>
+
+<div class="phone" id="app-demo"><div class="screen" id="scr">
+<div class="sbar"><span id="clock">08:14</span><span style="display:flex;gap:6px;align-items:center"><span id="opName" style="font-size:11px">Movistar</span><span class="sig" id="sig"><i style="height:4px"></i><i style="height:7px"></i><i style="height:10px"></i><i style="height:12px"></i></span></span></div>
+<div class="toast" id="toast"><i id="tdot"></i><span id="ttext"></span></div>
+<div class="ahead"><svg width="30" height="30" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#0B9E94"/><path d="M116 390V150L256 318 396 150V390" fill="none" stroke="#fff" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/><path d="M210 223.6A105 105 0 0 1 302 223.6M203.9 166.7A160 160 0 0 1 308.1 166.7" fill="none" stroke="#FFD166" stroke-width="22" stroke-linecap="round"/><circle cx="256" cy="318" r="30" fill="#FFD166" stroke="#fff" stroke-width="10"/></svg><h3 id="vtitle">Mi trayecto</h3></div>
+
+<div class="view" id="v-trip">
+<div class="f">
+<div class="full"><label for="line">Línea</label><select id="line"></select></div>
+<div><label for="from">Origen</label><select id="from"></select></div>
+<div><label for="to">Destino</label><select id="to"></select></div>
+<div class="full"><label for="op">Tu operador</label><select id="op"><option>Movistar</option><option>Vodafone</option><option>Orange</option><option>Digi</option></select></div>
+</div>
+<div class="cmp"><div><small>Solo con tu operador</small><b id="cOp">–</b><small id="cOpCuts"></small></div><div class="mc"><small>Con MetroConnect</small><b id="cMc">–</b><small id="cMcCuts"></small></div></div>
+<ul class="rt" id="route"></ul>
+<button class="go" id="go">Iniciar trayecto (simulación)</button>
+<p class="note">Datos de cobertura simulados para la demo, no son mediciones reales.</p>
+</div>
+
+<div class="view" id="v-msg" hidden>
+<p class="note" style="margin:0 0 6px">Escribe aunque no tengas señal: el mensaje queda en cola y sale solo al recuperar conexión.</p>
+<div class="msg" id="msgs"></div>
+<form class="comp" id="comp"><input id="mtext" placeholder="Escribe un mensaje…" autocomplete="off" aria-label="Mensaje"><button aria-label="Enviar">➤</button></form>
+</div>
+
+<div class="view" id="v-set" hidden>
+<label class="tog"><span>Avisarme antes de un tramo sin señal<small>Te avisa una estación antes</small></span><input type="checkbox" class="sw" id="sAlert" checked></label>
+<label class="tog"><span>Cola de mensajes automática<small>Guarda y reenvía al reconectar</small></span><input type="checkbox" class="sw" id="sQueue" checked></label>
+<label class="tog"><span>Descargar contenido antes del viaje<small>Podcasts y apuntes por Wi-Fi</small></span><input type="checkbox" class="sw" id="sDl"></label>
+<label class="tog"><span>Conexión inteligente (Premium)<small>Usa la mejor red autorizada en cada tramo</small></span><input type="checkbox" class="sw" id="sSmart" checked></label>
+<div class="prem"><small>MetroConnect Premium</small><br><b>2,99 €/mes</b><p style="font-size:13px;margin:.4em 0 0">Conexión inteligente, avisos avanzados y estadísticas de tus trayectos. Precio en fase de validación.</p></div>
+</div>
+
+<div class="tabs" role="tablist">
+<button role="tab" aria-selected="true" data-v="trip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4M16 21l-2-4"/></svg>Trayecto</button>
+<button role="tab" aria-selected="false" data-v="msg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Mensajes</button>
+<button role="tab" aria-selected="false" data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>Avisos</button>
+</div>
+</div></div>
+</div></header>
+
+<style>
+section{padding:72px 0}
+.alt-bg{background:var(--soft)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:28px}
+.steps div{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px}
+.steps .n{padding:0;border:0;width:44px;height:44px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font:700 18px/1 Poppins;margin-bottom:14px}
+.steps h3{font-size:21px}
+.steps p{color:var(--mute);margin:0}
+@media(max-width:800px){.steps{grid-template-columns:minmax(0,1fr)}}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+@media(max-width:800px){.split{grid-template-columns:minmax(0,1fr)}}
+.kicker{color:var(--teal2);font-weight:700;margin-bottom:8px}
+</style>
+<section id="como"><div class="wrap">
+<p class="kicker">Cómo funciona</p>
+<h2>Tres pasos, sin complicaciones</h2>
+<div class="steps">
+<div><div class="n">1</div><h3>Planifica el trayecto</h3><p>Eliges línea, origen y destino. La app te muestra la cobertura esperada en cada tramo según tu operador.</p></div>
+<div><div class="n">2</div><h3>Viaja sin preocuparte</h3><p>Si se va la señal, tus mensajes se quedan en cola y te avisamos una estación antes de cada zona sin cobertura.</p></div>
+<div><div class="n">3</div><h3>Todo llega al reconectar</h3><p>Al recuperar conexión, la app envía lo pendiente y, en Premium, salta a la mejor red autorizada disponible.</p></div>
+</div>
+</div></section>
+
+<style>
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px;display:flex;flex-direction:column}
+.plan.star{background:var(--teal);color:#fff;border:0}
+.plan .p{font:800 40px Poppins;margin:6px 0 2px}
+.plan ul{padding-left:18px;margin:14px 0 0}.plan li{margin-bottom:6px}
+.plan .tag{align-self:flex-start;background:var(--sun);color:#14181f;font-weight:700;font-size:13px;padding:3px 10px;border-radius:999px;margin-bottom:10px}
+@media(max-width:900px){.plans{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="planes" class="alt-bg"><div class="wrap">
+<p class="kicker">Planes</p>
+<h2>Empieza gratis, mejora cuando lo necesites</h2>
+<div class="plans">
+<div class="plan"><h3>Básico</h3><div class="p">0 €</div><span style="color:var(--mute)">para siempre</span><ul><li>Mapa de cobertura por tramo</li><li>Cola de mensajes</li><li>Avisos de pérdida de señal</li></ul></div>
+<div class="plan star"><span class="tag">Más completo</span><h3>Premium</h3><div class="p">2,99 €</div><span>al mes · precio a validar</span><ul><li>Todo lo del plan Básico</li><li>Conexión inteligente a redes autorizadas</li><li>Descargas automáticas antes del viaje</li><li>Estadísticas de tus trayectos</li></ul></div>
+<div class="plan"><h3>Operadores</h3><div class="p">B2B</div><span style="color:var(--mute)">licencia negociada</span><ul><li>Router multioperador a bordo</li><li>Datos agregados de cobertura</li><li>Piloto en una línea con autorización</li></ul></div>
+</div>
+</div></section>
+
+<style>
+.bordo{background:#14181f;color:#eef3f2}
+.bordo .kicker{color:var(--sun)}
+.flow{display:flex;flex-direction:column;gap:12px}
+.flow div{display:grid;grid-template-columns:80px minmax(0,1fr);gap:4px 14px;align-items:center}
+.flow span{font-weight:700;color:#ffd166}.flow p{margin:0;font-weight:600;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.07)}.flow small{display:block;font-weight:400;color:#9aa6ad;font-size:14px}
+.flow .b{grid-column:2;height:10px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden}
+.flow .b i{display:block;height:100%;border-radius:5px}
+</style>
+<section id="bordo" class="bordo"><div class="wrap split">
+<div>
+<p class="kicker">Más adelante · A bordo</p>
+<h2>Un router multioperador en cada tren</h2>
+<p>La app es el primer paso. Después queremos probar, con autorización del operador de transporte, un router a bordo que combine las redes disponibles y ofrezca Wi-Fi estable a los viajeros.</p>
+<p style="color:#9aa6ad">El piloto técnico solo se lanzará si la encuesta confirma el interés y si se consigue el permiso del operador.</p>
+</div>
+<div class="flow" aria-label="Hoja de ruta">
+<div><span>Fase 1</span><p>Prototipo de la app y encuesta<small>En curso</small></p></div>
+<div><span>Fase 2</span><p>30 entrevistas a viajeros<small>Siguiente</small></p></div>
+<div><span>Fase 3</span><p>Piloto router en una línea<small>Requiere permiso del operador</small></p></div>
+<div><span>Fase 4</span><p>Licencias B2B<small>Si el piloto funciona</small></p></div>
+</div>
+</div></section>
+
+<style>
+.survey{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:28px;display:grid;gap:22px}
+.q p{font-weight:600;margin-bottom:10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{position:relative}
+.opts input{position:absolute;opacity:0}
+.opts span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);cursor:pointer}
+.opts input:checked+span{background:var(--teal);border-color:var(--teal);color:#fff}
+.opts input:focus-visible+span{outline:3px solid var(--sun)}
+.thanks{background:var(--teal);color:#fff;border-radius:18px;padding:18px}
+</style>
+<section id="opina"><div class="wrap split" style="align-items:start">
+<div>
+<p class="kicker">Tu opinión</p>
+<h2>Ayúdanos a validar la idea</h2>
+<p>Estamos comprobando si los viajeros del metro de Madrid usarían MetroConnect y si pagarían por la versión Premium. Nuestro objetivo: que al menos el 60 % la use y el 30 % pague 2,99 € al mes.</p>
+<p style="color:var(--mute);font-size:14px">Prototipo: las respuestas se quedan en tu navegador y no se envían a ningún sitio.</p>
+</div>
+<form class="survey" id="survey"></form>
+</div></section>
+
+<footer style="background:var(--teal);color:#fff;padding:32px 0"><div class="wrap" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px">
+<span class="brand" style="font-size:18px"><span>Metro<b>Connect</b></span></span>
+<span>Proyecto de Emprendimiento · Prototipo (MVP) · 2026</span>
+</div></footer>
+
+<script>
+{
+const LINES={
+"Línea 1":{c:"#2fa4e7",s:["Pinar de Chamartín","Bambú","Chamartín","Plaza de Castilla","Valdeacederas","Tetuán","Estrecho","Alvarado","Cuatro Caminos","Ríos Rosas","Iglesia","Bilbao","Tribunal","Gran Vía","Sol","Tirso de Molina","Antón Martín","Estación del Arte","Atocha","Menéndez Pelayo","Pacífico","Puente de Vallecas","Nueva Numancia","Portazgo","Buenos Aires","Alto del Arenal","Miguel Hernández","Sierra de Guadalupe","Villa de Vallecas","Congosto","La Gavia","Las Suertes","Valdecarros"]},
+"Línea 6 (circular)":{c:"#8a9399",s:["Laguna","Carpetana","Oporto","Opañel","Plaza Elíptica","Usera","Legazpi","Arganzuela-Planetario","Méndez Álvaro","Pacífico","Conde de Casal","Sainz de Baranda","O'Donnell","Manuel Becerra","Diego de León","Avenida de América","República Argentina","Nuevos Ministerios","Cuatro Caminos","Guzmán el Bueno","Vicente Aleixandre","Ciudad Universitaria","Moncloa","Argüelles","Príncipe Pío","Puerta del Ángel","Alto de Extremadura","Lucero"]},
+"Línea 10":{c:"#1d3f8f",s:["Tres Olivos","Fuencarral","Begoña","Chamartín","Plaza de Castilla","Cuzco","Santiago Bernabéu","Nuevos Ministerios","Gregorio Marañón","Alonso Martínez","Tribunal","Plaza de España","Príncipe Pío","Lago","Batán","Casa de Campo","Colonia Jardín","Aviación Española","Cuatro Vientos","Joaquín Vilumbrales","Puerta del Sur"]}};
+const OPS=["Movistar","Vodafone","Orange","Digi"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function h(str){let x=2166136261;for(const ch of str){x^=ch.charCodeAt(0);x=Math.imul(x,16777619)}return (x>>>0)/4294967295}
+function cov(line,a,b,op){const r=h(line+a+b+op),base=h(line+a+b);return Math.round(Math.min(100,Math.max(4,25+base*45+(r-.5)*110)))}
+const col=v=>v>=70?"#0b9e94":v>=40?"#e0a800":"#ef5b4c";
+const L=$("line"),F=$("from"),T=$("to"),O=$("op");
+L.innerHTML=Object.keys(LINES).map(k=>`<option>${esc(k)}</option>`).join("");
+function fillSt(){const s=LINES[L.value].s;F.innerHTML=T.innerHTML=s.map(x=>`<option>${esc(x)}</option>`).join("");F.selectedIndex=Math.min(3,s.length-1);T.selectedIndex=Math.min(14,s.length-1)}
+let segs=[],pos=-1,timer=null;
+function seq(){const s=LINES[L.value].s;let i=F.selectedIndex,j=T.selectedIndex;return i<=j?s.slice(i,j+1):s.slice(j,i+1).reverse()}
+function smart(){return $("sSmart").checked}
+function calc(){
+ const st=seq(),ln=L.value;segs=[];
+ for(let k=0;k<st.length-1;k++){const all=OPS.map(o=>cov(ln,st[k],st[k+1],o));const mine=all[OPS.indexOf(O.value)];segs.push({a:st[k],b:st[k+1],mine,best:Math.max(...all,mine)})}
+ $("go").disabled=!segs.length;$("go").style.opacity=segs.length?1:.5;$("go").textContent=segs.length?"Iniciar trayecto (simulación)":"Elige un destino distinto del origen";
+ if(!segs.length){$("cOp").textContent=$("cMc").textContent="–";$("cOpCuts").textContent=$("cMcCuts").textContent="";$("opName").textContent=O.value;draw();return}
+ const ct=k=>k+(k===1?" corte":" cortes")+" · conectado";
+ const n=segs.length,okM=segs.filter(s=>s.mine>=40).length,okB=segs.filter(s=>s.best>=40).length;
+ const cuts=k=>segs.filter((s,i)=>s[k]<40&&(i===0||segs[i-1][k]>=40)).length;
+ $("cOp").textContent=Math.round(okM/n*100)+" %";$("cOpCuts").textContent=ct(cuts("mine"));
+ $("cMc").textContent=Math.round(okB/n*100)+" %";$("cMcCuts").textContent=ct(cuts("best"));
+ $("opName").textContent=O.value;draw();
+}
+function draw(){
+ const lc=LINES[L.value].c,st=seq();
+ $("route").innerHTML=st.map((x,i)=>{const s=segs[i];const v=s?(smart()?s.best:s.mine):null;
+  return `<li class="${i===pos?"here":""}" style="--lc:${lc}"><span class="dot"></span><span>${esc(x)}${s?`<div class="bar"><i style="width:${v}%;background:${col(v)}"></i></div>`:""}</span><span class="pct">${s?v+" %":""}</span></li>`}).join("");
+}
+function setSig(v){const n=v>=80?4:v>=60?3:v>=40?2:v>=15?1:0;[...$("sig").children].forEach((e,i)=>e.classList.toggle("off",i>=n))}
+let tt;function toast(t,c){$("ttext").textContent=t;$("tdot").style.background=c;$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),2600)}
+// messages
+let msgs=[{t:"Voy en el metro, llego en 20 min",ok:true},{t:"¿Me pasas los apuntes de Estadística?",ok:true}];
+let online=true;
+function drawMsg(){$("msgs").innerHTML=msgs.map(m=>`<div class="bub ${m.ok?"":"q"}">${esc(m.t)}<small>${m.ok?"Enviado ✓✓":"En cola · se enviará al recuperar señal"}</small></div>`).join("")}
+function flush(){const q=msgs.filter(m=>!m.ok);if(q.length&&$("sQueue").checked){q.forEach(m=>m.ok=true);drawMsg();toast(`Señal recuperada · ${q.length} mensaje${q.length>1?"s":""} enviado${q.length>1?"s":""}`,"#0b9e94")}}
+$("comp").addEventListener("submit",e=>{e.preventDefault();const v=$("mtext").value.trim();if(!v)return;msgs.push({t:v,ok:online});$("mtext").value="";drawMsg();if(!online)toast("Sin señal: mensaje guardado en cola","#e0a800")});
+// simulation
+function follow(){const e=$("route").querySelector(".here"),v=$("v-trip");if(e&&!v.hidden)v.scrollTop+=e.getBoundingClientRect().top-v.getBoundingClientRect().top-v.clientHeight*.35}
+function stop(){$("go").classList.remove("run");clearInterval(timer);timer=null;pos=-1;$("go").textContent="Iniciar trayecto (simulación)";online=true;setSig(90);draw()}
+$("go").addEventListener("click",()=>{
+ if(timer){stop();return}
+ pos=0;$("go").textContent="Detener simulación";$("go").classList.add("run");draw();follow();let m=8*60+14;
+ timer=setInterval(()=>{
+  const s=segs[pos];
+  if(!s){toast("Has llegado a "+seq().at(-1),"#0b9e94");stop();return}
+  const v=smart()?s.best:s.mine,nx=segs[pos+1];
+  setSig(v);const was=online;online=v>=40;
+  if(!online&&was)toast(`Sin señal entre ${s.a} y ${s.b}`,"#ef5b4c");
+  if(online&&!was)flush();
+  if(online&&was&&nx&&$("sAlert").checked&&(smart()?nx.best:nx.mine)<40)toast(`Aviso: el próximo tramo (${nx.a} → ${nx.b}) no tiene señal`,"#e0a800");
+  m+=2;$("clock").textContent=String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+  pos++;draw();follow();
+ },1500);
+});
+[L].forEach(e=>e.addEventListener("change",()=>{stop();fillSt();calc()}));
+[F,T,O].forEach(e=>e.addEventListener("change",()=>{stop();calc()}));
+$("sSmart").addEventListener("change",draw);
+// tabs
+const titles={trip:"Mi trayecto",msg:"Mensajes",set:"Avisos y ajustes"};
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));
+ ["trip","msg","set"].forEach(v=>$("v-"+v).hidden=v!==b.dataset.v);$("vtitle").textContent=titles[b.dataset.v]}));
+fillSt();calc();drawMsg();setSig(90);
+// survey
+const Q=[["freq","¿Cuántos días a la semana usas el metro?",["1-2","3-4","5 o más"]],["cut","¿Pierdes la conexión durante tus trayectos?",["Casi nunca","A veces","Casi siempre"]],["use","¿Usarías MetroConnect?",["Sí","Puede","No"]],["pay","¿Pagarías 2,99 € al mes por Premium?",["Sí","Puede","No"]],["ease","¿Te ha resultado fácil de usar? (1 = nada, 5 = mucho)",["1","2","3","4","5"]]];
+const S=$("survey");
+function form(){S.innerHTML=Q.map(([k,q,o])=>`<div class="q"><p>${q}</p><div class="opts">${o.map(x=>`<label><input type="radio" name="${k}" value="${x}" required><span>${x}</span></label>`).join("")}</div></div>`).join("")+`<button class="btn" style="justify-self:start">Enviar respuestas</button>`}
+form();
+S.addEventListener("submit",e=>{e.preventDefault();const d=Object.fromEntries(new FormData(S));try{localStorage.setItem("mc-survey",JSON.stringify(d))}catch(_){}
+ S.innerHTML=`<div class="thanks"><h3>¡Gracias!</h3><p style="margin:0">Has respondido: usarías la app → <b>${esc(d.use)}</b>; pagarías Premium → <b>${esc(d.pay)}</b>; facilidad de uso → <b>${esc(d.ease)}</b> de 5.</p></div><button type="button" class="btn alt" id="again" style="justify-self:start">Responder de nuevo</button>`;
+ $("again").addEventListener("click",form)});
+}
+</script>
+</body>
+</html>
